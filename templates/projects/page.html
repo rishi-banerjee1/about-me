@@ -64,6 +64,10 @@
     <div class="container detail-layout">
       <article class="detail-prose">
         {{ page.content | safe }}
+        {%- if page.slug == "prompt-control-plane" %}
+          {% include "partials/pcp-analytics.html" %}
+          <script src="{{ get_url(path='js/pcp-analytics.js') }}" defer></script>
+        {%- endif %}
       </article>
       <aside class="detail-sidebar">
         <div class="panel-card">
