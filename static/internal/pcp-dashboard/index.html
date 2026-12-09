@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Private working dashboard for Prompt Control Plane discovery and distribution signals.">
+  <title>Prompt Control Plane Dashboard | Internal</title>
+  <link rel="canonical" href="https://rishi-banerjee1.github.io/about-me/internal/pcp-dashboard/">
+  <link rel="stylesheet" href="../../css/global.css">
+  <style>
+    .internal-dashboard { padding-bottom: 5rem; }
+    .dashboard-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+    .dashboard-toolbar label { display: grid; gap: .35rem; color: var(--muted); font-size: .9rem; font-weight: 700; }
+    .dashboard-toolbar select { min-width: 12rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--text); background: var(--surface); font: inherit; }
+    .snapshot-banner { margin-top: 1.3rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-md); background: var(--surface); }
+    .snapshot-banner p:last-child { margin-bottom: 0; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+    .dashboard-card { min-width: 0; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
+    .dashboard-card h2, .dashboard-card h3 { margin-top: 0; }
+    .dashboard-card-wide { grid-column: 1 / -1; }
+    .dashboard-value { display: block; margin: .6rem 0; color: var(--accent-strong); font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1; }
+    .dashboard-note { color: var(--muted); font-size: .9rem; }
+    .dashboard-table-wrap { overflow-x: auto; }
+    .dashboard-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .dashboard-table th, .dashboard-table td { padding: .8rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .dashboard-table th { color: var(--muted); font-size: .82rem; }
+    .dashboard-status { display: inline-flex; align-items: center; min-height: 1.8rem; padding: .15rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-tint); font-size: .82rem; font-weight: 700; }
+    .dashboard-status[data-state="error"] { border-color: #a94737; color: #a94737; }
+    @media (max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } .dashboard-card-wide { grid-column: auto; } .dashboard-toolbar { align-items: stretch; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main class="internal-dashboard" id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <a class="back-link" href="../../projects/prompt-control-plane/">&larr; Prompt Control Plane project</a>
+        <p class="eyebrow">Internal working page</p>
+        <h1>Visibility and distribution</h1>
+        <p class="hero-text">GitHub and Cloudflare signals for Prompt Control Plane, with each source and measurement window kept distinct.</p>
+        <div class="dashboard-toolbar">
+          <label for="period-filter">Time period
+            <select id="period-filter">
+              <option value="all">Overall · all available</option>
+              <option value="7">Last 7 days</option>
+              <option value="14">Last 14 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+          </label>
+          <span class="dashboard-status" id="refresh-state" role="status" aria-live="polite">Loading current data…</span>
+        </div>
+        <div class="snapshot-banner" role="note">
+          <p><strong>Source coverage matters.</strong> Reloading asks the data service for current source data. GitHub repository traffic exposes only a recent rolling window; Cloudflare reports the available Web Analytics history. “Overall” uses all data each source currently supplies. Their clocks and windows are shown separately, and analytics can arrive with a delay.</p>
+          <p>This page is unlinked and asks search engines not to index it. It has no sign-in or access control, so anyone with its URL can view its aggregate data if published.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="dashboard-grid">
+          <article class="dashboard-card"><p class="eyebrow">GitHub · repository</p><h2>Views</h2><span class="dashboard-value" data-metric="github-views">—</span><p class="dashboard-note" data-note="github-views">Waiting for GitHub data.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">GitHub · repository</p><h2>Clones</h2><span class="dashboard-value" data-metric="github-clones">—</span><p class="dashboard-note" data-note="github-clones">Waiting for GitHub data.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Page views</h2><span class="dashboard-value" data-metric="cf-views">—</span><p class="dashboard-note" data-note="cf-views">Waiting for Cloudflare data.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Visits</h2><span class="dashboard-value" data-metric="cf-visits">—</span><p class="dashboard-note" data-note="cf-visits">Waiting for Cloudflare data.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">GitHub · releases</p><h2>Latest release downloads</h2><span class="dashboard-value" data-metric="downloads">—</span><p class="dashboard-note" data-note="downloads">Release downloads are cumulative asset counts, not confirmed installations.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">Adoption</p><h2>Confirmed use</h2><span class="dashboard-value">Unknown</span><p class="dashboard-note">Installations, active users, and retention are not measured by these sources.</p></article>
+          <article class="dashboard-card dashboard-card-wide"><p class="eyebrow">Daily trends · UTC</p><h2>Source activity</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Date</th><th scope="col">GitHub views</th><th scope="col">GitHub clones</th><th scope="col">Website page views</th><th scope="col">Website visits</th></tr></thead><tbody id="trend-rows"><tr><td colspan="5">Waiting for current data.</td></tr></tbody></table></div><p class="dashboard-note">Blank means that source did not report a value for that date. Zero is shown only when the source reported zero.</p></article>
+          <article class="dashboard-card"><p class="eyebrow">GitHub · discovery</p><h2>Top referrers</h2><p class="dashboard-note">GitHub’s latest available rolling traffic report.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead><tbody id="referrer-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
+          <article class="dashboard-card"><p class="eyebrow">GitHub · repository</p><h2>Popular paths</h2><p class="dashboard-note">GitHub’s latest available rolling traffic report.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Path</th><th scope="col">Views</th></tr></thead><tbody id="path-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
+          <article class="dashboard-card dashboard-card-wide"><p class="eyebrow">Measurement note</p><h2>Keep the signals distinct</h2><p>Repository views, clones, website visits, and release downloads use different collectors and windows. Do not combine them into a conversion rate. Download counts are not installations, and traffic does not establish active use or retention.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container"><p class="copyright-notice">© <span data-copyright-year></span> Rishi Banerjee. All rights reserved.<br>Private working dashboard. Please do not share its URL.</p></div></footer>
+  <script src="../../js/copyright.js" defer></script>
+  <script>
+    (() => {
+      const API = "https://pcp-visibility-dashboard.pcp-024.workers.dev/api/dashboard";
+      const fmt = value => value == null ? "Unavailable" : new Intl.NumberFormat().format(value);
+      const table = (id, rows, columns, empty) => {
+        const body = document.getElementById(id);
+        body.replaceChildren();
+        if (!rows?.length) { const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = columns.length; td.textContent = empty; tr.append(td); body.append(tr); return; }
+        for (const row of rows) { const tr = document.createElement("tr"); for (const column of columns) { const cell = document.createElement(id === "trend-rows" && column.header === "Date" ? "th" : "td"); if (cell.tagName === "TH") cell.scope = "row"; cell.textContent = column.value(row); tr.append(cell); } body.append(tr); }
+      };
+      let payload;
+      function render() {
+        if (!payload) return;
+        const days = document.getElementById("period-filter").value;
+        const after = days === "all" ? null : Date.now() - Number(days) * 86400000;
+        const inRange = row => !after || Date.parse(row.timestamp || row.date) >= after;
+        const gh = payload.sources.github, cf = payload.sources.cloudflare;
+        const views = gh.viewsDaily?.filter(inRange) ?? [];
+        const clones = gh.clonesDaily?.filter(inRange) ?? [];
+        const website = cf.daily?.filter(inRange) ?? [];
+        const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] ?? 0), 0);
+        const label = days === "all" ? "all available source history" : `selected ${days}-day period where source history is available`;
+        const range = rows => rows.length ? `${new Date(rows[0].timestamp).toLocaleDateString()}–${new Date(rows.at(-1).timestamp).toLocaleDateString()}` : "no daily observations";
+        const put = (key, value, note) => { document.querySelector(`[data-metric="${key}"]`).textContent = fmt(value); document.querySelector(`[data-note="${key}"]`).textContent = note; };
+        put("github-views", gh.views14d == null ? null : sum(views, "count"), `${label}; GitHub daily coverage ${range(views)}; the API provides a recent rolling history. Checked ${new Date(gh.checkedAt).toLocaleString()}.`);
+        put("github-clones", gh.clones14d == null ? null : sum(clones, "count"), `${label}; GitHub daily coverage ${range(clones)}; the API provides a recent rolling history. Checked ${new Date(gh.checkedAt).toLocaleString()}.`);
+        put("cf-views", cf.pageViewsAvailable == null ? null : sum(website, "pageViews"), `${label}; Cloudflare data through ${cf.dataThrough ? new Date(cf.dataThrough).toLocaleDateString() : "not available"}.`);
+        put("cf-visits", cf.visitsAvailable == null ? null : sum(website, "visits"), `${label}; Cloudflare data through ${cf.dataThrough ? new Date(cf.dataThrough).toLocaleDateString() : "not available"}.`);
+        const release = gh.latestRelease;
+        const downloads = release?.assets?.reduce((total, asset) => total + asset.downloads, 0);
+        put("downloads", downloads ?? null, release ? `${release.tag} · cumulative counts for the current release assets, published ${new Date(release.publishedAt).toLocaleDateString()}.` : "Latest release data unavailable.");
+        const byDate = new Map();
+        for (const row of views) byDate.set(row.timestamp, { ...(byDate.get(row.timestamp) || {}), views: row.count });
+        for (const row of clones) byDate.set(row.timestamp, { ...(byDate.get(row.timestamp) || {}), clones: row.count });
+        for (const row of website) byDate.set(row.date, { ...(byDate.get(row.date) || {}), pageViews: row.pageViews, visits: row.visits });
+        const trend = [...byDate.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([date, row]) => ({ date, ...row }));
+        table("trend-rows", trend, [
+          {header:"Date",value:r=>r.date}, {header:"Views",value:r=>r.views == null ? "" : fmt(r.views)}, {header:"Clones",value:r=>r.clones == null ? "" : fmt(r.clones)}, {header:"Page views",value:r=>r.pageViews == null ? "" : fmt(r.pageViews)}, {header:"Visits",value:r=>r.visits == null ? "" : fmt(r.visits)},
+        ], "No source data for this period.");
+        table("referrer-rows", gh.referrers, [{value:r=>r.name},{value:r=>fmt(r.count)}], "No referrer data reported.");
+        table("path-rows", gh.popularPaths, [{value:r=>r.path},{value:r=>fmt(r.views)}], "No popular path data reported.");
+      }
+      document.getElementById("period-filter").addEventListener("change", render);
+      fetch(API, { headers: { accept: "application/json" }, cache: "no-store" })
+        .then(response => { if (!response.ok) throw new Error(`Dashboard service returned ${response.status}`); return response.json(); })
+        .then(data => { payload = data; render(); const state = document.getElementById("refresh-state"); state.textContent = `Updated ${new Date(data.generatedAt).toLocaleString()} · GitHub ${data.sources.github.status} · Cloudflare ${(data.sources.cloudflare.status === "empty" ? "no observations" : data.sources.cloudflare.status)}`; if (data.sources.github.status !== "ok" || !(["ok", "empty"].includes(data.sources.cloudflare.status))) state.dataset.state = "error"; })
+        .catch(() => { const state = document.getElementById("refresh-state"); state.textContent = "Live data could not be loaded. Retry by reloading this page."; state.dataset.state = "error"; });
+    })();
+  </script>
+</body>
+</html>

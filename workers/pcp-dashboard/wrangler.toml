@@ -1,0 +1,7 @@
+name = "pcp-visibility-dashboard"
+main = "index.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[vars]
+CF_ACCOUNT_ID = "0244ccb33b5bb887e73f18a10e290ad6"
