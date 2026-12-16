@@ -46,13 +46,16 @@
       ? `${new Date(rows[0].timestamp).toLocaleDateString()} to ${new Date(rows.at(-1).timestamp).toLocaleDateString()}`
       : "no daily observations";
     const label = days === "all" ? "All available history" : `Selected ${days}-day period where reported`;
+    const githubLabel = days === "all"
+      ? "All available data in GitHub's rolling 14-day window"
+      : `Selected ${days}-day period within GitHub's rolling 14-day window`;
 
     const put = (key, value, note) => {
       root.querySelector(`[data-dashboard-value="${key}"]`).textContent = number(value);
       root.querySelector(`[data-dashboard-note="${key}"]`).textContent = note;
     };
-    put("github-views", github.views14d == null ? null : total(views, "count"), `${label}. GitHub coverage: ${dateRange(views)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
-    put("github-clones", github.clones14d == null ? null : total(clones, "count"), `${label}. GitHub coverage: ${dateRange(clones)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
+    put("github-views", github.views14d == null ? null : total(views, "count"), `${githubLabel}. GitHub coverage: ${dateRange(views)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
+    put("github-clones", github.clones14d == null ? null : total(clones, "count"), `${githubLabel}. GitHub coverage: ${dateRange(clones)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
     put("cf-views", cloudflare.pageViewsAvailable == null ? null : total(website, "pageViews"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
     put("cf-visits", cloudflare.visitsAvailable == null ? null : total(website, "visits"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
 
