@@ -56,7 +56,30 @@ async function cloudflare(env, from, to) {
   return body.data.viewer.accounts[0]?.rumPageloadEventsAdaptiveGroups ?? [];
 }
 
+// The initial snapshot includes one aggregate week without daily detail.
+function mergeHistory(saved, rows) {
+  if (!saved) throw new Error("Missing clone history baseline");
+  const days = new Map(saved.daily.map(row => [row.timestamp.slice(0, 10), row]));
+  for (const { timestamp, count } of rows) {
+    const day = timestamp.slice(0, 10);
+    if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(Date.parse(timestamp))) {
+      throw new Error("Invalid GitHub clone observation");
+    }
+    if (day > saved.early.end) days.set(day, { timestamp, count });
+  }
+  return { ...saved, daily: [...days.values()].sort((a, b) => a.timestamp.localeCompare(b.timestamp)) };
+}
+
 export default {
+  async scheduled(event, env) {
+    const traffic = await github("/traffic/clones?per=day", env.GITHUB_READ_TOKEN);
+    const saved = await env.PCP_CLONE_HISTORY.get("clones", "json");
+    if (!traffic.clones?.length || Date.parse(saved.checked) >= event.scheduledTime) return;
+    const history = mergeHistory(saved, traffic.clones);
+    history.checked = new Date(event.scheduledTime).toISOString();
+    await env.PCP_CLONE_HISTORY.put("clones", JSON.stringify(history));
+  },
+
   async fetch(request, env) {
     const origin = request.headers.get("origin");
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(origin) });
@@ -79,6 +102,7 @@ export default {
     const value = result => result.status === "fulfilled" ? result.value : null;
     const views = value(viewsResult);
     const clones = value(clonesResult);
+    const saved = await env.PCP_CLONE_HISTORY.get("clones", "json").catch(() => null);
     const releases = value(releasesResult);
     const cfRows = value(cfResult);
     const latestRelease = releases?.[0] ?? null;
@@ -94,6 +118,7 @@ export default {
           apiErrors,
           views14d: views?.count ?? null,
           uniqueViewers14d: views?.uniques ?? null,
+          cloneHistory: saved ? mergeHistory(saved, clones?.clones ?? []) : null,
           clones14d: clones?.count ?? null,
           uniqueCloners14d: clones?.uniques ?? null,
           viewsDaily: views?.views ?? [],
