@@ -80,15 +80,35 @@
     status.dataset.state = github.status === "ok" && ["ok", "empty"].includes(cloudflare.status) ? "ok" : "error";
   }
 
+  const refreshIntervalMs = 7 * 24 * 60 * 60 * 1000;
+  let lastRefreshAt = 0;
+  let refreshPromise;
+
+  async function refresh() {
+    if (refreshPromise) return refreshPromise;
+    refreshPromise = (async () => {
+      try {
+        const response = await fetch(API, { headers: { accept: "application/json" }, cache: "no-store" });
+        if (!response.ok) throw new Error("Dashboard service unavailable");
+        payload = await response.json();
+        render();
+        lastRefreshAt = Date.now();
+      } catch {
+        status.textContent = "Live analytics are unavailable. Reload to try again.";
+        status.dataset.state = "error";
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+    return refreshPromise;
+  }
+
   filter.addEventListener("change", render);
-  fetch(API, { headers: { accept: "application/json" }, cache: "no-store" })
-    .then(response => {
-      if (!response.ok) throw new Error("Dashboard service unavailable");
-      return response.json();
-    })
-    .then(data => { payload = data; render(); })
-    .catch(() => {
-      status.textContent = "Live analytics are unavailable. Reload to try again.";
-      status.dataset.state = "error";
-    });
+  void refresh();
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") void refresh();
+  }, refreshIntervalMs);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - lastRefreshAt >= refreshIntervalMs) void refresh();
+  });
 })();
