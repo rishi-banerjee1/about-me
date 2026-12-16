@@ -11,7 +11,7 @@
     <div class="pcp-analytics-toolbar">
       <label for="pcp-period-filter">Time period
         <select id="pcp-period-filter" data-period-filter>
-          <option value="all">Overall · all available</option>
+          <option value="all">Overall · all recorded</option>
           <option value="7">Last 7 days</option>
           <option value="14">Last 14 days</option>
           <option value="30">Last 30 days</option>
@@ -20,13 +20,13 @@
       </label>
       <p class="pcp-analytics-status" data-dashboard-status role="status" aria-live="polite">Loading current data…</p>
     </div>
-    <p class="pcp-analytics-coverage">Overall includes all recorded clones. GitHub repository views cover the last 14 days. Cloudflare Web Analytics is queried for up to 90 days. This view loads current data when opened and refreshes weekly while it stays open. Source data can arrive with a delay.</p>
+    <p class="pcp-analytics-coverage">Overall includes all recorded GitHub views, clones, release downloads and Cloudflare activity. Daily reports can cover less time than saved totals. Cloudflare estimates can change. This page refreshes on load and weekly while open.</p>
     <div class="pcp-analytics-grid">
       <article class="pcp-analytics-card"><p class="eyebrow">GitHub · repository</p><h3>Views</h3><strong class="pcp-analytics-value" data-dashboard-value="github-views">—</strong><p class="pcp-analytics-note" data-dashboard-note="github-views">Waiting for GitHub data.</p></article>
       <article class="pcp-analytics-card"><p class="eyebrow">GitHub · repository</p><h3>Clones</h3><strong class="pcp-analytics-value" data-dashboard-value="github-clones">—</strong><p class="pcp-analytics-note" data-dashboard-note="github-clones">Waiting for GitHub data.</p></article>
       <article class="pcp-analytics-card"><p class="eyebrow">Cloudflare · website</p><h3>Page views</h3><strong class="pcp-analytics-value" data-dashboard-value="cf-views">—</strong><p class="pcp-analytics-note" data-dashboard-note="cf-views">Waiting for Cloudflare data.</p></article>
       <article class="pcp-analytics-card"><p class="eyebrow">Cloudflare · website</p><h3>Visits</h3><strong class="pcp-analytics-value" data-dashboard-value="cf-visits">—</strong><p class="pcp-analytics-note" data-dashboard-note="cf-visits">Waiting for Cloudflare data.</p></article>
-      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · latest release</p><h3>Asset downloads</h3><strong class="pcp-analytics-value" data-dashboard-value="downloads">—</strong><p class="pcp-analytics-note" data-dashboard-note="downloads">Cumulative asset counts are not confirmed installations.</p></article>
+      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · releases</p><h3>Asset downloads</h3><strong class="pcp-analytics-value" data-dashboard-value="downloads">—</strong><p class="pcp-analytics-note" data-dashboard-note="downloads">Cumulative asset counts are not confirmed installations.</p></article>
     </div>
     <div class="pcp-analytics-grid pcp-analytics-grid-detail">
       <article class="pcp-analytics-card pcp-analytics-card-wide">
@@ -34,8 +34,8 @@
         <div class="pcp-analytics-table-wrap"><table class="pcp-analytics-table"><thead><tr><th scope="col">Date</th><th scope="col">GitHub views</th><th scope="col">GitHub clones</th><th scope="col">Website page views</th><th scope="col">Website visits</th></tr></thead><tbody data-dashboard-trends><tr><td colspan="5">Waiting for current data.</td></tr></tbody></table></div>
         <p class="pcp-analytics-note">Blank means a source did not report a value for that date. Zero is shown only when the source reported zero.</p>
       </article>
-      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · discovery</p><h3>Top referrers</h3><p class="pcp-analytics-note">Latest available rolling traffic report.</p><div class="pcp-analytics-table-wrap"><table class="pcp-analytics-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead><tbody data-dashboard-referrers><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
-      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · repository</p><h3>Popular paths</h3><p class="pcp-analytics-note">Latest available rolling traffic report.</p><div class="pcp-analytics-table-wrap"><table class="pcp-analytics-table"><thead><tr><th scope="col">Path</th><th scope="col">Views</th></tr></thead><tbody data-dashboard-paths><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
+      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · discovery</p><h3>Top referrers</h3><p class="pcp-analytics-note">Latest 14 days, regardless of filter.</p><div class="pcp-analytics-table-wrap"><table class="pcp-analytics-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead><tbody data-dashboard-referrers><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
+      <article class="pcp-analytics-card"><p class="eyebrow">GitHub · repository</p><h3>Popular paths</h3><p class="pcp-analytics-note">Latest 14 days, regardless of filter.</p><div class="pcp-analytics-table-wrap"><table class="pcp-analytics-table"><thead><tr><th scope="col">Path</th><th scope="col">Views</th></tr></thead><tbody data-dashboard-paths><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
     </div>
     <p class="pcp-analytics-disclosure">Marketplace visits and installs for GitHub Actions, and downstream Action runs in other repositories, are not provided in this view. Repository traffic and downloads are discovery signals, not confirmed adoption. GitHub’s <a href="https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/viewing-metrics-for-your-listing">Marketplace Insights</a> apply to GitHub Apps; <a href="https://docs.github.com/en/actions/concepts/metrics">Actions metrics</a> describe workflows in repositories or organizations you can access.</p>
   </div>

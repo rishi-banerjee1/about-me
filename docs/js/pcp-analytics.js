@@ -38,39 +38,24 @@
     const inRange = item => !cutoff || Date.parse(item.timestamp || item.date) >= cutoff;
     const github = payload.sources.github;
     const cloudflare = payload.sources.cloudflare;
-    const views = github.viewsDaily?.filter(inRange) ?? [];
-    const history = github.cloneHistory;
-    const clones = (history?.daily ?? github.clonesDaily ?? []).filter(inRange);
-    const early = history?.early;
-    const includeWeek = early && (!cutoff || cutoff <= Date.parse(early.start));
-    const cloneCount = clones.reduce((n, row) => n + row.count, includeWeek ? early.count : 0);
-    const website = cloudflare.daily?.filter(inRange) ?? [];
-    const total = (rows, key) => rows.reduce((sum, item) => sum + (item[key] ?? 0), 0);
-    const dateRange = rows => rows.length
-      ? `${new Date(rows[0].timestamp).toLocaleDateString()} to ${new Date(rows.at(-1).timestamp).toLocaleDateString()}`
-      : "no daily observations";
-    const label = days === "all" ? "All available history" : `Selected ${days}-day period where reported`;
-    const githubLabel = days === "all"
-      ? "All available data in GitHub's rolling 14-day window"
-      : `Selected ${days}-day period within GitHub's rolling 14-day window`;
-
+    const metrics = payload.periods[days];
+    const views = github.viewHistory?.daily.filter(inRange) ?? [];
+    const clones = github.cloneHistory?.daily.filter(inRange) ?? [];
+    const website = cloudflare.history?.daily.filter(inRange) ?? [];
+    const trafficNote = metric => metric?.from ? `Recorded from ${metric.from} through ${metric.through} UTC.` : "No archived data for this period.";
+    const webNote = days === "all" && cloudflare.history
+      ? `Includes the saved total through ${cloudflare.history.base.end} and later daily activity.`
+      : "Available daily Cloudflare estimates for this period.";
     const put = (key, value, note) => {
       root.querySelector(`[data-dashboard-value="${key}"]`).textContent = number(value);
       root.querySelector(`[data-dashboard-note="${key}"]`).textContent = note;
     };
-    put("github-views", github.views14d == null ? null : total(views, "count"), `${githubLabel}. GitHub coverage: ${dateRange(views)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
-    const cloneNote = history
-      ? 'Recorded clones · UTC. ' + (includeWeek ? early.start + ' to ' + early.end + ' included as one weekly total. ' : '') +
-        'Daily data ' + dateRange(clones) + '. Archive saved ' + new Date(history.checked).toLocaleString() + '.'
-      : 'Clone archive unavailable.';
-    put("github-clones", history && (clones.length || includeWeek) ? cloneCount : null, cloneNote);
-    put("cf-views", cloudflare.pageViewsAvailable == null ? null : total(website, "pageViews"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
-    put("cf-visits", cloudflare.visitsAvailable == null ? null : total(website, "visits"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
-
-    const release = github.latestRelease;
-    const downloads = release?.assets?.reduce((sum, asset) => sum + asset.downloads, 0);
-    put("downloads", downloads ?? null, release ? `${release.tag} · cumulative asset downloads. Published ${new Date(release.publishedAt).toLocaleDateString()}.` : "Latest release data unavailable.");
-
+    put("github-views", metrics.views?.count, trafficNote(metrics.views));
+    put("github-clones", metrics.clones?.count, trafficNote(metrics.clones));
+    put("cf-views", metrics.pageViews, webNote);
+    put("cf-visits", metrics.visits, webNote);
+    root.querySelector('[data-dashboard-value="downloads"]').closest("article").hidden = metrics.downloads == null;
+    put("downloads", metrics.downloads, `All published releases · ${days === "all" ? "total downloads" : "change in downloads"} through ${metrics.downloadsThrough}.`);
     const byDate = new Map();
     for (const item of views) byDate.set(item.timestamp.slice(0, 10), { ...(byDate.get(item.timestamp.slice(0, 10)) || {}), views: item.count });
     for (const item of clones) byDate.set(item.timestamp.slice(0, 10), { ...(byDate.get(item.timestamp.slice(0, 10)) || {}), clones: item.count });
