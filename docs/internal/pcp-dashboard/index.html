@@ -51,7 +51,7 @@
           <span class="dashboard-status" id="refresh-state" role="status" aria-live="polite">Loading current data…</span>
         </div>
         <div class="snapshot-banner" role="note">
-          <p><strong>Source coverage matters.</strong> Reloading asks the data service for current source data. GitHub repository traffic exposes only a recent rolling window; Cloudflare reports the available Web Analytics history. “Overall” uses all data each source currently supplies. Their clocks and windows are shown separately, and analytics can arrive with a delay.</p>
+          <p><strong>Source coverage matters.</strong> Reloading asks the data service for current source data. Clones are archived daily. GitHub views cover 14 days and Cloudflare reports the available Web Analytics history.  Their clocks and windows are shown separately, and analytics can arrive with a delay.</p>
           <p>This page is unlinked and asks search engines not to index it. It has no sign-in or access control, so anyone with its URL can view its aggregate data if published.</p>
         </div>
       </div>
@@ -64,7 +64,6 @@
           <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Page views</h2><span class="dashboard-value" data-metric="cf-views">—</span><p class="dashboard-note" data-note="cf-views">Waiting for Cloudflare data.</p></article>
           <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Visits</h2><span class="dashboard-value" data-metric="cf-visits">—</span><p class="dashboard-note" data-note="cf-visits">Waiting for Cloudflare data.</p></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · releases</p><h2>Latest release downloads</h2><span class="dashboard-value" data-metric="downloads">—</span><p class="dashboard-note" data-note="downloads">Release downloads are cumulative asset counts, not confirmed installations.</p></article>
-          <article class="dashboard-card"><p class="eyebrow">Adoption</p><h2>Confirmed use</h2><span class="dashboard-value">Unknown</span><p class="dashboard-note">Installations, active users, and retention are not measured by these sources.</p></article>
           <article class="dashboard-card dashboard-card-wide"><p class="eyebrow">Daily trends · UTC</p><h2>Source activity</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Date</th><th scope="col">GitHub views</th><th scope="col">GitHub clones</th><th scope="col">Website page views</th><th scope="col">Website visits</th></tr></thead><tbody id="trend-rows"><tr><td colspan="5">Waiting for current data.</td></tr></tbody></table></div><p class="dashboard-note">Blank means that source did not report a value for that date. Zero is shown only when the source reported zero.</p></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · discovery</p><h2>Top referrers</h2><p class="dashboard-note">GitHub’s latest available rolling traffic report.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead><tbody id="referrer-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · repository</p><h2>Popular paths</h2><p class="dashboard-note">GitHub’s latest available rolling traffic report.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Path</th><th scope="col">Views</th></tr></thead><tbody id="path-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
@@ -89,18 +88,26 @@
       function render() {
         if (!payload) return;
         const days = document.getElementById("period-filter").value;
-        const after = days === "all" ? null : Date.now() - Number(days) * 86400000;
+        const after = days === "all" ? null : Date.parse(payload.generatedAt.slice(0, 10)) - Number(days) * 86400000;
         const inRange = row => !after || Date.parse(row.timestamp || row.date) >= after;
         const gh = payload.sources.github, cf = payload.sources.cloudflare;
         const views = gh.viewsDaily?.filter(inRange) ?? [];
-        const clones = gh.clonesDaily?.filter(inRange) ?? [];
+        const history = gh.cloneHistory;
+        const clones = (history?.daily ?? gh.clonesDaily ?? []).filter(inRange);
+        const early = history?.early;
+        const includeWeek = early && (!after || after <= Date.parse(early.start));
+        const cloneCount = clones.reduce((n, row) => n + row.count, includeWeek ? early.count : 0);
         const website = cf.daily?.filter(inRange) ?? [];
         const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] ?? 0), 0);
         const label = days === "all" ? "all available source history" : `selected ${days}-day period where source history is available`;
         const range = rows => rows.length ? `${new Date(rows[0].timestamp).toLocaleDateString()}–${new Date(rows.at(-1).timestamp).toLocaleDateString()}` : "no daily observations";
         const put = (key, value, note) => { document.querySelector(`[data-metric="${key}"]`).textContent = fmt(value); document.querySelector(`[data-note="${key}"]`).textContent = note; };
         put("github-views", gh.views14d == null ? null : sum(views, "count"), `${label}; GitHub daily coverage ${range(views)}; the API provides a recent rolling history. Checked ${new Date(gh.checkedAt).toLocaleString()}.`);
-        put("github-clones", gh.clones14d == null ? null : sum(clones, "count"), `${label}; GitHub daily coverage ${range(clones)}; the API provides a recent rolling history. Checked ${new Date(gh.checkedAt).toLocaleString()}.`);
+        const cloneNote = history
+          ? 'Recorded clones · UTC. ' + (includeWeek ? early.start + ' to ' + early.end + ' included as one weekly total. ' : '') +
+            'Daily data ' + range(clones) + '. Archive saved ' + new Date(history.checked).toLocaleString() + '.'
+          : 'Clone archive unavailable.';
+        put("github-clones", history && (clones.length || includeWeek) ? cloneCount : null, cloneNote);
         put("cf-views", cf.pageViewsAvailable == null ? null : sum(website, "pageViews"), `${label}; Cloudflare data through ${cf.dataThrough ? new Date(cf.dataThrough).toLocaleDateString() : "not available"}.`);
         put("cf-visits", cf.visitsAvailable == null ? null : sum(website, "visits"), `${label}; Cloudflare data through ${cf.dataThrough ? new Date(cf.dataThrough).toLocaleDateString() : "not available"}.`);
         const release = gh.latestRelease;

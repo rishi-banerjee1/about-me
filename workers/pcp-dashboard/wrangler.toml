@@ -5,3 +5,10 @@ workers_dev = true
 
 [vars]
 CF_ACCOUNT_ID = "0244ccb33b5bb887e73f18a10e290ad6"
+
+[triggers]
+crons = ["17 6 * * *"]
+
+[[kv_namespaces]]
+binding = "PCP_CLONE_HISTORY"
+id = "d7ebcc3eb4c046e782ed02eefb9c901f"

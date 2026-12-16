@@ -34,12 +34,16 @@
   function render() {
     if (!payload) return;
     const days = filter.value;
-    const cutoff = days === "all" ? null : Date.now() - Number(days) * 86400000;
+    const cutoff = days === "all" ? null : Date.parse(payload.generatedAt.slice(0, 10)) - Number(days) * 86400000;
     const inRange = item => !cutoff || Date.parse(item.timestamp || item.date) >= cutoff;
     const github = payload.sources.github;
     const cloudflare = payload.sources.cloudflare;
     const views = github.viewsDaily?.filter(inRange) ?? [];
-    const clones = github.clonesDaily?.filter(inRange) ?? [];
+    const history = github.cloneHistory;
+    const clones = (history?.daily ?? github.clonesDaily ?? []).filter(inRange);
+    const early = history?.early;
+    const includeWeek = early && (!cutoff || cutoff <= Date.parse(early.start));
+    const cloneCount = clones.reduce((n, row) => n + row.count, includeWeek ? early.count : 0);
     const website = cloudflare.daily?.filter(inRange) ?? [];
     const total = (rows, key) => rows.reduce((sum, item) => sum + (item[key] ?? 0), 0);
     const dateRange = rows => rows.length
@@ -55,7 +59,11 @@
       root.querySelector(`[data-dashboard-note="${key}"]`).textContent = note;
     };
     put("github-views", github.views14d == null ? null : total(views, "count"), `${githubLabel}. GitHub coverage: ${dateRange(views)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
-    put("github-clones", github.clones14d == null ? null : total(clones, "count"), `${githubLabel}. GitHub coverage: ${dateRange(clones)}. Checked ${new Date(github.checkedAt).toLocaleString()}.`);
+    const cloneNote = history
+      ? 'Recorded clones · UTC. ' + (includeWeek ? early.start + ' to ' + early.end + ' included as one weekly total. ' : '') +
+        'Daily data ' + dateRange(clones) + '. Archive saved ' + new Date(history.checked).toLocaleString() + '.'
+      : 'Clone archive unavailable.';
+    put("github-clones", history && (clones.length || includeWeek) ? cloneCount : null, cloneNote);
     put("cf-views", cloudflare.pageViewsAvailable == null ? null : total(website, "pageViews"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
     put("cf-visits", cloudflare.visitsAvailable == null ? null : total(website, "visits"), `${label}. Cloudflare data through ${cloudflare.dataThrough ? new Date(cloudflare.dataThrough).toLocaleDateString() : "no observations"}.`);
 
