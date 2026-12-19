@@ -21,6 +21,7 @@ metrics = ["20 MCP tools", "15 CLI commands", "Zero LLM calls inside"]
 homepage = "https://getpcp.site/"
 github = "https://github.com/rishi-banerjee1/prompt-control-plane"
 npm = "https://www.npmjs.com/package/pcp-engine"
+mcp_registry = "https://github.com/mcp/rishi-banerjee1/pcp-engine"
 marketplace = "https://github.com/marketplace/actions/prompt-control-plane"
 +++
 
@@ -45,5 +46,6 @@ I kept LLM calls out of the engine itself. Rules and policy checks run determini
 Prompt Control Plane is now fully open source under Apache 2.0.
 
 - [Product site](https://getpcp.site/) with full documentation
+- [GitHub MCP Registry](https://github.com/mcp/rishi-banerjee1/pcp-engine) to install the MCP server in a compatible client
 - [npm package](https://www.npmjs.com/package/pcp-engine) for local and CI integration
 - [GitHub Action](https://github.com/marketplace/actions/prompt-control-plane) for pull-request quality gates

@@ -64,6 +64,7 @@
           <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Page views</h2><span class="dashboard-value" data-metric="cf-views">—</span><p class="dashboard-note" data-note="cf-views">Waiting for Cloudflare data.</p></article>
           <article class="dashboard-card"><p class="eyebrow">Cloudflare · website</p><h2>Visits</h2><span class="dashboard-value" data-metric="cf-visits">—</span><p class="dashboard-note" data-note="cf-visits">Waiting for Cloudflare data.</p></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · releases</p><h2>Asset downloads</h2><span class="dashboard-value" data-metric="downloads">—</span><p class="dashboard-note" data-note="downloads">Release downloads are cumulative asset counts, not confirmed installations.</p></article>
+          <article hidden class="dashboard-card"><p class="eyebrow">GitHub · releases</p><h2>MCP bundle downloads</h2><span class="dashboard-value" data-metric="bundles">—</span><p class="dashboard-note" data-note="bundles"></p></article>
           <article class="dashboard-card dashboard-card-wide"><p class="eyebrow">Daily trends · UTC</p><h2>Source activity</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Date</th><th scope="col">GitHub views</th><th scope="col">GitHub clones</th><th scope="col">Website page views</th><th scope="col">Website visits</th></tr></thead><tbody id="trend-rows"><tr><td colspan="5">Waiting for current data.</td></tr></tbody></table></div><p class="dashboard-note">Blank means that source did not report a value for that date. Zero is shown only when the source reported zero.</p></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · discovery</p><h2>Top referrers</h2><p class="dashboard-note">Latest 14 days, regardless of filter.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead><tbody id="referrer-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
           <article class="dashboard-card"><p class="eyebrow">GitHub · repository</p><h2>Popular paths</h2><p class="dashboard-note">Latest 14 days, regardless of filter.</p><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th scope="col">Path</th><th scope="col">Views</th></tr></thead><tbody id="path-rows"><tr><td colspan="2">Waiting for current data.</td></tr></tbody></table></div></article>
@@ -105,7 +106,9 @@
         put("cf-views", metrics.pageViews, webNote);
         put("cf-visits", metrics.visits, webNote);
         document.querySelector('[data-metric="downloads"]').closest("article").hidden = metrics.downloads == null;
+        document.querySelector('[data-metric="bundles"]').closest("article").hidden = metrics.bundleDownloads == null;
         put("downloads", metrics.downloads, `All published releases · ${days === "all" ? "total downloads" : "change in downloads"} through ${metrics.downloadsThrough}.`);
+        put("bundles", metrics.bundleDownloads, "Included in asset downloads. Counts MCP bundles from all sources, including direct links.");
         const byDate = new Map();
         for (const row of views) byDate.set(row.timestamp.slice(0, 10), { ...(byDate.get(row.timestamp.slice(0, 10)) || {}), views: row.count });
         for (const row of clones) byDate.set(row.timestamp.slice(0, 10), { ...(byDate.get(row.timestamp.slice(0, 10)) || {}), clones: row.count });

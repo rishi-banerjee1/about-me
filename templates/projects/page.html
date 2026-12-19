@@ -34,7 +34,8 @@
         {% if page.extra.npm %}
           <a href="{{ page.extra.npm }}" class="button button-secondary" target="_blank" rel="noopener">npm</a>
         {% endif %}
-        {% if page.extra.marketplace %}
+        {% if page.extra.mcp_registry %}<a href="{{ page.extra.mcp_registry }}" class="button button-secondary" target="_blank" rel="noopener">GitHub MCP Registry</a>
+{% endif %}{% if page.extra.marketplace %}
           <a href="{{ page.extra.marketplace }}" class="button button-secondary" target="_blank" rel="noopener">GitHub Action</a>
         {% endif %}
         {% if page.extra.youtube %}

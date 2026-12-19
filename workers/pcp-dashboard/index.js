@@ -81,11 +81,17 @@ async function publishedReleases(token) {
 
 function downloads(saved, releases, date) {
   const assets = { ...saved.assets };
+  const bundles = { ...saved.bundles };
   for (const release of releases ?? []) {
-    for (const asset of release.assets) assets[asset.id] = asset.download_count;
+    for (const asset of release.assets) {
+      assets[asset.id] = asset.download_count;
+      if (asset.name.endsWith(".mcpb")) bundles[asset.id] = asset.download_count;
+    }
   }
   const total = Object.values(assets).reduce((a, b) => a + b, 0);
-  return { assets, totals: { ...saved.totals, [date]: total } };
+  const bundleTotal = Object.values(bundles).reduce((a, b) => a + b, 0);
+  return { assets, bundles, totals: { ...saved.totals, [date]: total },
+    bundleTotals: { ...saved.bundleTotals, [date]: bundleTotal } };
 }
 
 function webHistory(saved, rows) {
@@ -97,7 +103,8 @@ function webHistory(saved, rows) {
   return { base: saved.base, daily: [...daily.values()].sort((a,b) => a.date.localeCompare(b.date)) };
 }
 
-function summaries(views, clones, web, totals, end) {
+function summaries(views, clones, web, archive, end) {
+  const totals = archive?.totals;
   const dates = Object.keys(totals ?? {}).sort();
   return Object.fromEntries(["all", "7", "14", "30", "90"].map(period => {
     const start = period === "all" ? "" : new Date(Date.parse(end) - Number(period) * 86400000).toISOString().slice(0, 10);
@@ -124,6 +131,8 @@ function summaries(views, clones, web, totals, end) {
       views: traffic(views), clones: traffic(clones),
       pageViews: website("pageViews"), visits: website("visits"),
       downloads: !latest || (start && !before) ? null : totals[latest] - (before ? totals[before] : 0),
+      bundleDownloads: archive?.bundleTotals?.[latest] == null || (start && archive.bundleTotals[before] == null)
+        ? null : archive.bundleTotals[latest] - (before ? archive.bundleTotals[before] : 0),
       downloadsThrough: latest,
     }];
   }));
@@ -200,10 +209,10 @@ export default {
     const viewHistory = viewsSaved ? mergeHistory(viewsSaved, views?.views ?? []) : null;
     const cloneHistory = saved ? mergeHistory(saved, clones?.clones ?? []) : null;
     const website = web ? webHistory(web, cfRows) : null;
-    const totals = assets && releases ? downloads(assets, releases, end.slice(0, 10)).totals : assets?.totals;
+    const archive = assets && releases ? downloads(assets, releases, end.slice(0, 10)) : assets;
     return new Response(JSON.stringify({
       generatedAt: end,
-      periods: summaries(viewHistory, cloneHistory, website, totals, end),
+      periods: summaries(viewHistory, cloneHistory, website, archive, end),
       sources: {
         github: {
           status: views && clones && releases ? "ok" : (views || clones || releases ? "partial" : "unavailable"),
