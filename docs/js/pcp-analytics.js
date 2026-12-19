@@ -55,7 +55,9 @@
     put("cf-views", metrics.pageViews, webNote);
     put("cf-visits", metrics.visits, webNote);
     root.querySelector('[data-dashboard-value="downloads"]').closest("article").hidden = metrics.downloads == null;
+    root.querySelector('[data-dashboard-value="bundles"]').closest("article").hidden = metrics.bundleDownloads == null;
     put("downloads", metrics.downloads, `All published releases · ${days === "all" ? "total downloads" : "change in downloads"} through ${metrics.downloadsThrough}.`);
+    put("bundles", metrics.bundleDownloads, "Included in asset downloads. Counts MCP bundles from all sources, including direct links.");
     const byDate = new Map();
     for (const item of views) byDate.set(item.timestamp.slice(0, 10), { ...(byDate.get(item.timestamp.slice(0, 10)) || {}), views: item.count });
     for (const item of clones) byDate.set(item.timestamp.slice(0, 10), { ...(byDate.get(item.timestamp.slice(0, 10)) || {}), clones: item.count });
